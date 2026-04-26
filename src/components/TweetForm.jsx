@@ -1,26 +1,13 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
 
 export default function TweetForm({ user, onTweetPosted }) {
   const [content, setContent] = useState('')
-  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
     if (!content.trim()) return
-    setLoading(true)
-
-    const { error } = await supabase.from('tweets').insert({
-      content: content.trim(),
-      user_id: user.id,
-      user_email: user.email,
-    })
-
-    if (!error) {
-      setContent('')
-      onTweetPosted()
-    }
-    setLoading(false)
+    onTweetPosted(content.trim())
+    setContent('')
   }
 
   return (
@@ -37,9 +24,7 @@ export default function TweetForm({ user, onTweetPosted }) {
           />
           <div className="tweet-form-footer">
             <span className="char-count">{content.length} / 280</span>
-            <button type="submit" disabled={loading || !content.trim()}>
-              {loading ? '投稿中...' : 'ポスト'}
-            </button>
+            <button type="submit" disabled={!content.trim()}>ポスト</button>
           </div>
         </div>
       </div>

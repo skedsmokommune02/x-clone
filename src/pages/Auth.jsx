@@ -1,29 +1,31 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
 
-export default function Auth() {
+const MOCK_USERS = {}
+
+export default function Auth({ onLogin }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLogin, setIsLogin] = useState(true)
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [message, setMessage] = useState(null)
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-    setLoading(true)
     setError(null)
-    setMessage(null)
 
     if (isLogin) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setError(error.message)
+      if (MOCK_USERS[email] && MOCK_USERS[email] === password) {
+        onLogin({ email })
+      } else {
+        setError('メールアドレスかパスワードが違うで')
+      }
     } else {
-      const { error } = await supabase.auth.signUp({ email, password })
-      if (error) setError(error.message)
-      else setMessage('確認メールを送りました。メールを確認してください。')
+      if (MOCK_USERS[email]) {
+        setError('このメールアドレスはすでに登録されてるで')
+      } else {
+        MOCK_USERS[email] = password
+        onLogin({ email })
+      }
     }
-    setLoading(false)
   }
 
   return (
@@ -47,14 +49,13 @@ export default function Auth() {
             required
           />
           {error && <p className="error">{error}</p>}
-          {message && <p className="success">{message}</p>}
-          <button type="submit" disabled={loading}>
-            {loading ? '処理中...' : isLogin ? 'ログイン' : '登録'}
+          <button type="submit">
+            {isLogin ? 'ログイン' : '登録'}
           </button>
         </form>
         <p className="auth-switch">
           {isLogin ? 'アカウントがない？' : 'すでにアカウントがある？'}
-          <button className="link-btn" onClick={() => setIsLogin(!isLogin)}>
+          <button className="link-btn" onClick={() => { setIsLogin(!isLogin); setError(null) }}>
             {isLogin ? '新規登録' : 'ログイン'}
           </button>
         </p>
